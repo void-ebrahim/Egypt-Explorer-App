@@ -1,0 +1,50 @@
+name: egypt_explorer
+description: Egypt Explorer travel app - Flutter frontend + Supabase backend.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Backend: authentication, database and edge functions
+  supabase_flutter: ^2.15.4
+
+  # Real map (OpenStreetMap tiles) for the route & places map
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+
+  # Opens Google Maps navigation when the user taps "Start"
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  # All destination photos (file names are stored in the "places" table)
+  assets:
+    - assets/images/
+
+  # Manrope = the font used in the design (bundled, works offline)
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
