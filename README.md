@@ -12,7 +12,7 @@
 ## 1) التشغيل
 
 ```bash
-flutter pub get
+flutter pub gettt
 flutter run -d chrome        # ويب
 flutter run                  # أندرويد / iOS
 flutter build web --release  # نسخة ويب للنشر
@@ -27,19 +27,19 @@ flutter test                 # اختبارات الوحدة
 
 ## 2) الشاشات
 
-| الشاشة | الملف | المصدر |
-|---|---|---|
-| Home | `lib/screens/home/home_screen.dart` | تصميم |
-| Explore | `lib/screens/explore/explore_screen.dart` | تصميم |
-| Plan your trip | `lib/screens/plan/plan_trip_screen.dart` | تصميم |
-| Trip result | `lib/screens/trip/trip_result_screen.dart` | تصميم |
-| Route map | `lib/screens/route/route_map_screen.dart` | تصميم |
-| AI Assistant | `lib/screens/chat/chat_screen.dart` | تصميم |
-| Profile | `lib/screens/profile/profile_screen.dart` | تصميم |
-| Splash / Login / Sign up | `lib/screens/splash`, `lib/screens/auth` | إضافة ضرورية (حسابات) |
-| Place details | `lib/screens/place/place_details_screen.dart` | إضافة ضرورية (الضغط على مكان) |
-| Places map | `lib/screens/map/places_map_screen.dart` | إضافة ضرورية (زر الخريطة / View on map) |
-| My trips / Favorites / Notifications | `lib/screens/profile/…`, `lib/screens/notifications/…` | إضافة ضرورية (عناصر صفحة Profile) |
+| الشاشة                               | الملف                                                  | المصدر                                  |
+| ------------------------------------ | ------------------------------------------------------ | --------------------------------------- |
+| Home                                 | `lib/screens/home/home_screen.dart`                    | تصميم                                   |
+| Explore                              | `lib/screens/explore/explore_screen.dart`              | تصميم                                   |
+| Plan your trip                       | `lib/screens/plan/plan_trip_screen.dart`               | تصميم                                   |
+| Trip result                          | `lib/screens/trip/trip_result_screen.dart`             | تصميم                                   |
+| Route map                            | `lib/screens/route/route_map_screen.dart`              | تصميم                                   |
+| AI Assistant                         | `lib/screens/chat/chat_screen.dart`                    | تصميم                                   |
+| Profile                              | `lib/screens/profile/profile_screen.dart`              | تصميم                                   |
+| Splash / Login / Sign up             | `lib/screens/splash`, `lib/screens/auth`               | إضافة ضرورية (حسابات)                   |
+| Place details                        | `lib/screens/place/place_details_screen.dart`          | إضافة ضرورية (الضغط على مكان)           |
+| Places map                           | `lib/screens/map/places_map_screen.dart`               | إضافة ضرورية (زر الخريطة / View on map) |
+| My trips / Favorites / Notifications | `lib/screens/profile/…`, `lib/screens/notifications/…` | إضافة ضرورية (عناصر صفحة Profile)       |
 
 كل الصفحات الإضافية تستخدم نفس الألوان (`AppColors`) والخطوط (`AppTextStyles`) والمكوّنات المشتركة (`widgets/`).
 
@@ -68,14 +68,17 @@ supabase/
 ## 4) كيف تتواصل الواجهة مع الـ Backend؟
 
 ### أ) قراءة/كتابة مباشرة للجداول (PostgREST)
+
 ```dart
 // PlaceService
 final rows = await _db.from('places').select().order('rating', ascending: false);
 await _db.from('favorites').insert({'place_id': placeId});
 ```
+
 الأمان تضمنه **Row Level Security**: كل مستخدم يقرأ ويكتب **بياناته فقط** (مفضلة، رحلات، محادثات…). والأماكن مقروءة للجميع.
 
 ### ب) استدعاء Edge Function (المنطق الذكي على السيرفر)
+
 ```dart
 // TripService
 final response = await _db.functions.invoke('generate-trip', body: {
@@ -83,15 +86,18 @@ final response = await _db.functions.invoke('generate-trip', body: {
   'travelers': 2, 'start_city': 'Cairo', 'interests': ['History', 'Culture'],
 });
 ```
-| Function | ماذا تفعل (خوارزمية بسيطة) |
-|---|---|
+
+| Function        | ماذا تفعل (خوارزمية بسيطة)                                                                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `generate-trip` | توزّع الأيام على المدن ← تختار أعلى الأماكن تقييماً التي تطابق الاهتمامات وتكون مفتوحة في الوقت المناسب ← تضع غداءً في 12:30 ← تحسب التكلفة × عدد المسافرين وتلتزم بالميزانية ← تحفظ الرحلة في `trips/trip_days/trip_stops` |
-| `assistant` | تبحث عن كلمات مفتاحية (Intent detection) مثل itinerary / best time / Red Sea / near … ← تبني رداً من قاعدة البيانات + أسئلة شائعة ← تحفظ الرسالتين في `chat_messages` |
+| `assistant`     | تبحث عن كلمات مفتاحية (Intent detection) مثل itinerary / best time / Red Sea / near … ← تبني رداً من قاعدة البيانات + أسئلة شائعة ← تحفظ الرسالتين في `chat_messages`                                                       |
 
 ### ج) الحالة المشتركة بين الشاشات
+
 `ValueNotifier` بسيطة: `PlaceService.favoriteIds` (القلب يتحدّث في كل الشاشات)، و`ProfileService.profile` / `hasUnread` (نقطة الجرس)، و`AppNavigation.tab` (التنقل بين التبويبات).
 
 ### د) مسار التطبيق
+
 `Splash` ← (مسجّل؟) ← `MainShell` (5 تبويبات) / وإلا `Login ⇄ Sign up` ← تسجيل الخروج يرجع إلى `Login`.
 
 ---
@@ -106,12 +112,14 @@ final response = await _db.functions.invoke('generate-trip', body: {
 ## 6) المفاتيح
 
 `lib/core/supabase_config.dart`:
+
 - `url` = `https://bgmlweshygytvuvsclqe.supabase.co`
 - `publishableKey` = مفتاح **عام** مخصّص للتطبيقات، وآمن بفضل RLS.
 
 ⚠️ لا تضع أبداً مفتاح `service_role` داخل التطبيق.
 
 **لنقل المشروع إلى حساب Supabase آخر:**
+
 1. نفّذ ملفّي `supabase/migrations/*.sql` بالترتيب.
 2. انشر الدالتين: `supabase functions deploy generate-trip --no-verify-jwt` و `assistant`.
 3. فعّل Email signup، ويُفضّل تعطيل Confirm email أثناء التطوير.
