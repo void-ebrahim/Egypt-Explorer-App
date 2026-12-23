@@ -138,11 +138,6 @@ final response = await _db.functions.invoke('generate-trip', body: {
 
 The URL and publishable key were matched against the `egypt-explorer-final` project in the Supabase dashboard. Keep this public key paired with this URL; never place a secret or service-role key in the app.
 
-⚠️ لا تضع أبداً مفتاح `service_role` داخل التطبيق.
-
-**لنقل المشروع إلى حساب Supabase آخر:**
-
-افحص سجل migrations في المشروع الجديد أولاً، ثم طبّق migrations التأسيسية والمرحلة الثالثة بالترتيب الذي ينقصه المشروع. مهاجرة Phase 3 الحالية هي `20261222225342_phase3_trip_rpcs_and_auth_function_privileges.sql`. طابق URL ومفتاح publishable معاً، وراجع كود Edge Functions قبل نشره.
 
 ---
 
