@@ -17,9 +17,10 @@
 //   4. Split the days between the cities.
 //   5. For every day pick: morning place -> lunch -> afternoon place -> evening place
 //      (best places first, only if open at that time, without going over the daily budget).
-//   6. Save the trip, its days and its stops in the database.
+//   6. Save the trip, its days and its stops in one database transaction.
 // =============================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { canScheduleStop, type PlannerStop } from "./planner.ts";
 
 // Allow the Flutter web app to call this function from the browser.
 const CORS_HEADERS = {
@@ -58,12 +59,7 @@ const DAY_TITLES: Record<string, string> = {
 // deno-lint-ignore no-explicit-any
 type Place = any;
 
-type Stop = {
-  place: Place;
-  start_time: string;
-  cost: number;
-  note: string | null;
-};
+type Stop = PlannerStop;
 
 // -----------------------------------------------------------------------------
 // Helper functions
@@ -106,20 +102,6 @@ function score(place: Place, interestCategories: string[]): number {
   if (interestCategories.includes(place.category)) points += 10; // matches interests
   if (place.is_popular) points += 1;                        // famous place
   return points;
-}
-
-/** "15:30" -> 15.5   ("00:00" as a closing time means midnight = 24) */
-function toHours(time: string, isClosing = false): number {
-  const [h, m] = time.split(":").map(Number);
-  const value = h + m / 60;
-  return isClosing && value === 0 ? 24 : value;
-}
-
-/** True if the whole visit (start + duration) is inside the opening hours. */
-function isOpen(place: Place, startTime: string): boolean {
-  const start = toHours(startTime);
-  const end = start + Number(place.duration_hours);
-  return start >= toHours(place.open_time) && end <= toHours(place.close_time, true);
 }
 
 // -----------------------------------------------------------------------------
@@ -181,11 +163,11 @@ Deno.serve(async (req) => {
       const stops: Stop[] = [];
       let spent = 0;
 
-      // Small helper: add a place if it is open at that time and fits today's budget.
+      // Small helper: add a place if it is open, does not overlap another visit,
+      // and fits today's share of the budget.
       const tryAdd = (place: Place | undefined, time: string, note: string | null): boolean => {
-        if (!place || !isOpen(place, time)) return false;
-        const cost = place.price * travelers;
-        if (budget > 0 && spent + cost > dailyBudget) return false;
+        if (!place || !canScheduleStop(stops, place, time, spent, budget, dailyBudget, travelers)) return false;
+        const cost = Number(place.price) * travelers;
         stops.push({ place, start_time: time, cost, note });
         spent += cost;
         if (place.category !== "Food") usedPlaceIds.add(place.id);
@@ -205,11 +187,12 @@ Deno.serve(async (req) => {
       addNextAttraction("15:00");                                          // afternoon
       if (days <= 3) addNextAttraction("18:00");                           // evening (short trips)
 
-      // Never leave a day empty: add the cheapest free attraction.
+      // Give an empty day its cheapest affordable attraction. Use tryAdd so the
+      // fallback follows the same opening-hour, budget, and overlap checks.
       if (stops.length === 0 && attractions.length > 0) {
-        const cheapest = [...attractions].sort((a, b) => a.price - b.price)[0];
-        stops.push({ place: cheapest, start_time: "09:00", cost: cheapest.price * travelers, note: null });
-        usedPlaceIds.add(cheapest.id);
+        for (const cheapest of [...attractions].sort((a, b) => Number(a.price) - Number(b.price))) {
+          if (tryAdd(cheapest, "09:00", null)) break;
+        }
       }
 
       // Tab label: city name the first time, then the area of the first stop.
@@ -221,46 +204,37 @@ Deno.serve(async (req) => {
       builtDays.push({ city, label, title, stops });
     });
 
-    const totalCost = builtDays.reduce(
-      (sum, day) => sum + day.stops.reduce((s, stop) => s + stop.cost, 0), 0);
-
     const title = cities.length > 1
       ? `${cities[0]} to ${cities[cities.length - 1]}`
       : `${cities[0]} highlights`;
 
-    // ---------- 6. Save everything ----------
-    // Remove old trips that were generated but never saved (keeps the database clean).
-    await supabase.from("trips").delete().eq("is_saved", false);
+    // ---------- 6. Save everything atomically ----------
+    // The RPC owns the trip, its days, and all stops in one transaction. If any
+    // row fails validation or insertion, PostgreSQL rolls back the whole plan.
+    const { data: tripId, error: saveError } = await supabase.rpc("create_generated_trip_plan", {
+      p_plan: {
+        title,
+        destination,
+        start_city: startCity,
+        days,
+        travelers,
+        budget,
+        interests,
+        days_plan: builtDays.map((day) => ({
+          city: day.city,
+          label: day.label,
+          title: day.title,
+          stops: day.stops.map((stop) => ({
+            place_id: stop.place.id,
+            start_time: stop.start_time,
+            note: stop.note,
+          })),
+        })),
+      },
+    });
+    if (saveError) throw saveError;
 
-    const { data: trip, error: tripError } = await supabase.from("trips").insert({
-      title, destination, start_city: startCity, days, travelers, budget,
-      interests, total_cost: totalCost,
-    }).select().single();
-    if (tripError) throw tripError;
-
-    for (let i = 0; i < builtDays.length; i++) {
-      const day = builtDays[i];
-      const { data: dayRow, error: dayError } = await supabase.from("trip_days").insert({
-        trip_id: trip.id, day_number: i + 1, city: day.city, label: day.label, title: day.title,
-      }).select().single();
-      if (dayError) throw dayError;
-
-      const stopRows = day.stops.map((stop, index) => ({
-        day_id: dayRow.id,
-        place_id: stop.place.id,
-        position: index + 1,
-        start_time: stop.start_time,
-        duration_hours: stop.place.duration_hours,
-        cost: stop.cost,
-        note: stop.note,
-      }));
-      if (stopRows.length > 0) {
-        const { error: stopsError } = await supabase.from("trip_stops").insert(stopRows);
-        if (stopsError) throw stopsError;
-      }
-    }
-
-    return json({ tripId: trip.id }, 200);
+    return json({ tripId }, 200);
   } catch (error) {
     console.error(error);
     return json({ error: "Could not generate the trip. Please try again." }, 500);

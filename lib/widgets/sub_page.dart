@@ -14,7 +14,12 @@ class SubPage extends StatelessWidget {
   final Widget body;
   final Widget? trailing;
 
-  const SubPage({super.key, required this.overline, required this.title, required this.body, this.trailing});
+  const SubPage(
+      {super.key,
+      required this.overline,
+      required this.title,
+      required this.body,
+      this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +31,8 @@ class SubPage extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: CircleIconButton(icon: Icons.arrow_back, onTap: () => Navigator.pop(context)),
+              child: CircleIconButton(
+                  icon: Icons.arrow_back, onTap: () => Navigator.pop(context)),
             ),
             ScreenHeader(overline: overline, title: title, trailing: trailing),
             const SizedBox(height: 16),

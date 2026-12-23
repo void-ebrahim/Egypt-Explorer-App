@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_strings.dart';
 import '../../../core/app_text_styles.dart';
 
 /// "DISCOVER EGYPT" + "Explore" on the left, round map button on the right.
@@ -16,13 +17,14 @@ class ExploreHeader extends StatelessWidget {
       child: Row(
         children: [
           // Texts
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('DISCOVER EGYPT', style: AppTextStyles.overline),
-                SizedBox(height: 4),
-                Text('Explore', style: AppTextStyles.pageTitle),
+                Text('DISCOVER EGYPT'.tr(context),
+                    style: AppTextStyles.overline),
+                const SizedBox(height: 4),
+                Text('Explore'.tr(context), style: AppTextStyles.pageTitle),
               ],
             ),
           ),
@@ -37,7 +39,8 @@ class ExploreHeader extends StatelessWidget {
                 color: AppColors.beige,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.map_outlined, size: 20, color: AppColors.navy),
+              child: const Icon(Icons.map_outlined,
+                  size: 20, color: AppColors.navy),
             ),
           ),
         ],

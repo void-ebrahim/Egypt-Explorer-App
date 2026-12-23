@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_strings.dart';
 import '../core/app_text_styles.dart';
 
 /// Shared bottom navigation bar.
@@ -31,11 +32,11 @@ class AppBottomNavBar extends StatelessWidget {
           height: 66,
           child: Row(
             children: [
-              _buildItem(0, Icons.home_outlined, 'Home'),
-              _buildItem(1, Icons.explore_outlined, 'Explore'),
-              _buildCenterItem(),
-              _buildItem(3, Icons.chat_bubble_outline, 'AI Assistant'),
-              _buildItem(4, Icons.person_outline, 'Profile'),
+              _buildItem(context, 0, Icons.home_outlined, 'Home'),
+              _buildItem(context, 1, Icons.explore_outlined, 'Explore'),
+              _buildCenterItem(context),
+              _buildItem(context, 3, Icons.chat_bubble_outline, 'AI Assistant'),
+              _buildItem(context, 4, Icons.person_outline, 'Profile'),
             ],
           ),
         ),
@@ -56,7 +57,8 @@ class AppBottomNavBar extends StatelessWidget {
   }
 
   /// A normal item: icon + label. Dark when selected, grey otherwise.
-  Widget _buildItem(int index, IconData icon, String label) {
+  Widget _buildItem(
+      BuildContext context, int index, IconData icon, String label) {
     final bool isSelected = index == currentIndex;
     final Color color = isSelected ? AppColors.navy : AppColors.textGrey;
 
@@ -71,7 +73,7 @@ class AppBottomNavBar extends StatelessWidget {
             Icon(icon, size: 22, color: color),
             const SizedBox(height: 4),
             Text(
-              label,
+              label.tr(context),
               style: AppTextStyles.navLabel.copyWith(
                 color: color,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -85,7 +87,7 @@ class AppBottomNavBar extends StatelessWidget {
   }
 
   /// The middle "Plan Trip" item with the gold circle.
-  Widget _buildCenterItem() {
+  Widget _buildCenterItem(BuildContext context) {
     final bool isSelected = currentIndex == 2;
     return Expanded(
       child: GestureDetector(
@@ -101,14 +103,18 @@ class AppBottomNavBar extends StatelessWidget {
                 color: AppColors.gold,
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(color: Color(0x40D9A13B), blurRadius: 8, offset: Offset(0, 3)),
+                  BoxShadow(
+                      color: Color(0x40D9A13B),
+                      blurRadius: 8,
+                      offset: Offset(0, 3)),
                 ],
               ),
-              child: const Icon(Icons.auto_awesome, size: 20, color: AppColors.navy),
+              child: const Icon(Icons.auto_awesome,
+                  size: 20, color: AppColors.navy),
             ),
             const SizedBox(height: 3),
             Text(
-              'Plan Trip',
+              'Plan Trip'.tr(context),
               style: AppTextStyles.navLabel.copyWith(
                 color: isSelected ? AppColors.navy : AppColors.textGrey,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,

@@ -1,7 +1,8 @@
 /// One message in the AI assistant chat.
 class ChatMessage {
   final int id;
-  final bool isUser; // true = navy bubble on the right, false = white bubble on the left
+  final bool
+      isUser; // true = navy bubble on the right, false = white bubble on the left
   final String content; // names between **stars** are shown in bold
   final List<int> placeIds; // places mentioned -> "View on map"
   final DateTime createdAt;

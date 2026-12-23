@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/key.properties
+/android/*.jks
+
+# Local submission-build scripts, toolchains and transient presentation candidates
+/.submission-build/
+/supabase/.temp/

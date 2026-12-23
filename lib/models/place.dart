@@ -2,9 +2,11 @@
 class Place {
   final int id;
   final String name;
-  final String city; // Cairo, Luxor, Aswan, Red Sea  (used by the Explore chips)
+  final String
+      city; // Cairo, Luxor, Aswan, Red Sea  (used by the Explore chips)
   final String location; // "Giza, Cairo"
-  final String category; // History, Culture, Museum, Nature, Beach, Adventure, Food
+  final String
+      category; // History, Culture, Museum, Nature, Beach, Adventure, Food
   final String description;
   final String image; // file name inside assets/images/
   final double rating;

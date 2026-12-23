@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_navigation.dart';
+import '../../core/place_localizations.dart';
 import '../../core/app_text_styles.dart';
 import '../../models/place.dart';
 import '../../models/profile.dart';
@@ -52,12 +56,20 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     try {
       final places = await PlaceService.instance.fetchPlaces();
-      ProfileService.instance.fetchNotifications(); // updates the bell dot
+      if (!mounted) return;
+      unawaited(
+        ProfileService.instance.fetchNotifications().then<void>(
+              (_) {},
+              onError: (Object _, StackTrace __) {},
+            ),
+      );
       setState(() => _popular = places.where((p) => p.isPopular).toList());
     } catch (_) {
-      setState(() => _error = 'Could not load places. Check your internet connection.');
+      if (!mounted) return;
+      setState(() =>
+          _error = 'Could not load places. Check your internet connection.');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -75,11 +87,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openNotifications() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+    Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const NotificationsScreen()));
   }
 
   void _openPlace(Place place) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place)));
+    Navigator.push(context,
+        MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place)));
   }
 
   // ---------------------------------------------------------------------------
@@ -101,11 +115,12 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             _buildPlannerCard(),
             const SizedBox(height: 26),
-            _buildSectionTitle('Categories'),
+            _buildSectionTitle('Categories'.tr(context)),
             const SizedBox(height: 12),
             _buildCategories(),
             const SizedBox(height: 24),
-            _buildSectionTitle('Popular places', actionLabel: 'See all', onAction: _openExplore),
+            _buildSectionTitle('Popular places'.tr(context),
+                actionLabel: 'See all'.tr(context), onAction: _openExplore),
             const SizedBox(height: 12),
             _buildPopularPlaces(),
           ],
@@ -122,8 +137,9 @@ class _HomeScreenState extends State<HomeScreen> {
         return ValueListenableBuilder<bool>(
           valueListenable: ProfileService.instance.hasUnread,
           builder: (context, hasUnread, _) => ScreenHeader(
-            overline: 'Hello, ${profile?.firstName ?? 'Traveler'}',
-            title: 'Explore Egypt',
+            overline:
+                '${'Hello'.tr(context)}, ${profile?.firstName ?? 'Traveler'.tr(context)}',
+            title: 'Explore Egypt'.tr(context),
             trailing: CircleIconButton(
               icon: Icons.notifications_none_rounded,
               onTap: _openNotifications,
@@ -143,12 +159,15 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(color: AppColors.beige, borderRadius: BorderRadius.circular(14)),
-          child: const Row(
+          decoration: BoxDecoration(
+              color: AppColors.beige, borderRadius: BorderRadius.circular(14)),
+          child: Row(
             children: [
               Icon(Icons.search, size: 20, color: AppColors.textGrey),
               SizedBox(width: 10),
-              Expanded(child: Text('Search places, cities, experiences', style: AppTextStyles.searchHint)),
+              Expanded(
+                  child: Text('Search places, cities, experiences'.tr(context),
+                      style: AppTextStyles.searchHint)),
               Icon(Icons.tune, size: 20, color: AppColors.navy),
             ],
           ),
@@ -165,35 +184,50 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => AppNavigation.goToTab(context, AppNavigation.planTab),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-          decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(
+              color: AppColors.navy, borderRadius: BorderRadius.circular(18)),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.auto_awesome, size: 13, color: AppColors.gold),
+                        Icon(Icons.auto_awesome,
+                            size: 13, color: AppColors.gold),
                         SizedBox(width: 6),
-                        Text('AI PLANNER',
+                        Text('AI PLANNER'.tr(context),
                             style: TextStyle(
-                                fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.gold)),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                                color: AppColors.gold)),
                       ],
                     ),
                     SizedBox(height: 14),
-                    Text('Plan your perfect trip',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.white)),
+                    Text('Plan your perfect trip'.tr(context),
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.white)),
                     SizedBox(height: 6),
-                    Text('A personal itinerary in seconds',
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFFB9C1CA))),
+                    Text('A personal itinerary in seconds'.tr(context),
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFFB9C1CA))),
                     SizedBox(height: 18),
                     Row(
                       children: [
-                        Text('Plan a trip',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.gold)),
+                        Text('Plan a trip'.tr(context),
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.gold)),
                         SizedBox(width: 6),
-                        Icon(Icons.arrow_forward, size: 15, color: AppColors.gold),
+                        Icon(Icons.arrow_forward,
+                            size: 15, color: AppColors.gold),
                       ],
                     ),
                   ],
@@ -202,8 +236,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: 50,
                 height: 50,
-                decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.auto_awesome, size: 24, color: AppColors.navy),
+                decoration: BoxDecoration(
+                    color: AppColors.gold,
+                    borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.auto_awesome,
+                    size: 24, color: AppColors.navy),
               ),
             ],
           ),
@@ -212,21 +249,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title, {String? actionLabel, VoidCallback? onAction}) {
+  Widget _buildSectionTitle(String title,
+      {String? actionLabel, VoidCallback? onAction}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: AppTextStyles.sectionTitle),
+          Text(title.tr(context), style: AppTextStyles.sectionTitle),
           if (actionLabel != null)
             GestureDetector(
               onTap: onAction,
               child: Row(
                 children: [
-                  Text(actionLabel,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold)),
-                  const Icon(Icons.chevron_right, size: 16, color: AppColors.gold),
+                  Text(actionLabel.tr(context),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.gold)),
+                  const Icon(Icons.chevron_right,
+                      size: 16, color: AppColors.gold),
                 ],
               ),
             ),
@@ -250,11 +292,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: AppColors.beige, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(
+                        color: AppColors.beige,
+                        borderRadius: BorderRadius.circular(12)),
                     child: Icon(item.icon, size: 20, color: AppColors.navy),
                   ),
                   const SizedBox(height: 8),
-                  Text(item.label, style: AppTextStyles.tiny.copyWith(fontSize: 9.5)),
+                  Text(item.label.tr(context),
+                      style: AppTextStyles.tiny.copyWith(fontSize: 9.5)),
                 ],
               ),
             ),
@@ -266,7 +311,10 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Horizontal list of big photo cards.
   Widget _buildPopularPlaces() {
     if (_isLoading) return const SizedBox(height: 195, child: LoadingView());
-    if (_error != null) return SizedBox(height: 195, child: ErrorView(message: _error!, onRetry: _load));
+    if (_error != null) {
+      return SizedBox(
+          height: 195, child: ErrorView(message: _error!, onRetry: _load));
+    }
 
     return SizedBox(
       height: 195,
@@ -302,6 +350,7 @@ class _PopularPlaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -325,7 +374,10 @@ class _PopularPlaceCard extends StatelessWidget {
               ),
             ),
 
-            Positioned(top: 10, right: 10, child: HeartButton(placeId: place.id, size: 28)),
+            Positioned(
+                top: 10,
+                right: 10,
+                child: HeartButton(placeId: place.id, size: 28)),
 
             Positioned(
               left: 12,
@@ -334,30 +386,42 @@ class _PopularPlaceCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(place.name,
+                  Text(PlaceLocalizations.name(place, arabic: arabic),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.white)),
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.white)),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.location_on_outlined, size: 12, color: AppColors.white),
+                      const Icon(Icons.location_on_outlined,
+                          size: 12, color: AppColors.white),
                       const SizedBox(width: 3),
                       Expanded(
-                        child: Text(place.location,
+                        child: Text(
+                            PlaceLocalizations.location(place, arabic: arabic),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.white)),
+                            style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.white)),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 13, color: AppColors.gold),
+                      const Icon(Icons.star_rounded,
+                          size: 13, color: AppColors.gold),
                       const SizedBox(width: 3),
                       Text(place.rating.toString(),
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.white)),
+                          style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.white)),
                     ],
                   ),
                 ],

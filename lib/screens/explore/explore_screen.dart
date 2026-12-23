@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_navigation.dart';
+import '../../core/place_localizations.dart';
 import '../../models/place.dart';
 import '../../services/place_service.dart';
 import '../../widgets/common.dart';
@@ -35,10 +37,27 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final PlaceService _service = PlaceService.instance;
   final TextEditingController _searchController = TextEditingController();
 
-  final List<String> _cities = const ['All', 'Cairo', 'Luxor', 'Aswan', 'Red Sea'];
-  final List<String> _sortOptions = const ['Recommended', 'Top rated', 'Lowest price'];
+  final List<String> _cities = const [
+    'All',
+    'Cairo',
+    'Luxor',
+    'Aswan',
+    'Red Sea'
+  ];
+  final List<String> _sortOptions = const [
+    'Recommended',
+    'Top rated',
+    'Lowest price'
+  ];
   final List<String> _categories = const [
-    'All', 'History', 'Culture', 'Museum', 'Nature', 'Beach', 'Adventure', 'Food'
+    'All',
+    'History',
+    'Culture',
+    'Museum',
+    'Nature',
+    'Beach',
+    'Adventure',
+    'Food'
   ];
 
   List<Place> _allPlaces = []; // everything that came from the database
@@ -80,11 +99,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
     });
     try {
       final places = await _service.fetchPlaces();
+      if (!mounted) return;
       setState(() => _allPlaces = places);
     } catch (_) {
-      setState(() => _error = 'Could not load places. Check your internet connection.');
+      if (!mounted) return;
+      setState(() =>
+          _error = 'Could not load places. Check your internet connection.');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -96,12 +118,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final List<Place> result = [];
 
     for (final place in _allPlaces) {
-      final bool matchesCity = _selectedCity == 'All' || place.city == _selectedCity;
-      final bool matchesCategory = category == 'All' || place.category == category;
-      final bool matchesSearch = query.isEmpty ||
-          place.name.toLowerCase().contains(query) ||
-          place.location.toLowerCase().contains(query) ||
-          place.category.toLowerCase().contains(query);
+      final bool matchesCity =
+          _selectedCity == 'All' || place.city == _selectedCity;
+      final bool matchesCategory =
+          category == 'All' || place.category == category;
+      final bool matchesSearch = PlaceLocalizations.matchesQuery(place, query);
 
       if (matchesCity && matchesCategory && matchesSearch) result.add(place);
     }
@@ -124,7 +145,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Future<void> _onFilterTap() async {
     final String? chosen = await showOptionsSheet(
       context,
-      title: 'Filter by category',
+      title: 'Filter by category'.tr(context),
       options: _categories,
       selected: AppNavigation.exploreCategory.value,
     );
@@ -134,7 +155,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Future<void> _onSortTap() async {
     final String? chosen = await showOptionsSheet(
       context,
-      title: 'Sort by',
+      title: 'Sort by'.tr(context),
       options: _sortOptions,
       selected: _sortBy,
     );
@@ -142,13 +163,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _openMap(List<Place> places) {
-    Navigator.push(context, MaterialPageRoute(
-      builder: (_) => PlacesMapScreen(title: 'Explore map', places: places),
-    ));
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              PlacesMapScreen(title: 'Explore map'.tr(context), places: places),
+        ));
   }
 
   void _openDetails(Place place) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place)));
+    Navigator.push(context,
+        MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place)));
   }
 
   // ---------------------------------------------------------------------------
@@ -182,7 +207,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
           if (category != 'All') _buildActiveFilter(category),
           const SizedBox(height: 18),
-          ResultsHeader(count: visible.length, sortLabel: _sortBy, onSortTap: _onSortTap),
+          ResultsHeader(
+              count: visible.length, sortLabel: _sortBy, onSortTap: _onSortTap),
           const SizedBox(height: 10),
 
           // ---------- Scrollable list ----------
@@ -207,8 +233,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Category: $category',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.navy)),
+              Text('${'Category:'.tr(context)} ${category.tr(context)}',
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.navy)),
               const SizedBox(width: 6),
               const Icon(Icons.close_rounded, size: 14, color: AppColors.navy),
             ],
@@ -221,12 +250,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
   /// Shows: loading spinner -> error -> empty message -> or the list of cards.
   Widget _buildList(List<Place> places) {
     if (_isLoading) return const LoadingView();
-    if (_error != null) return ErrorView(message: _error!, onRetry: _loadPlaces);
+    if (_error != null) {
+      return ErrorView(message: _error!, onRetry: _loadPlaces);
+    }
     if (places.isEmpty) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.search_off_rounded,
-        title: 'No experiences found',
-        message: 'Try another city, category or search word.',
+        title: 'No experiences found'.tr(context),
+        message: 'Try another city, category or search word.'.tr(context),
       );
     }
 
@@ -234,7 +265,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       color: AppColors.gold,
       onRefresh: () async {
         final fresh = await _service.fetchPlaces(refresh: true);
-        setState(() => _allPlaces = fresh);
+        if (mounted) setState(() => _allPlaces = fresh);
       },
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

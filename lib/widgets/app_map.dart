@@ -19,7 +19,8 @@ class AppMap extends StatelessWidget {
   final MapController controller;
   final List<MapPin> pins;
   final bool showRoute; // connect the pins with a dashed gold line
-  final EdgeInsets fitPadding; // free space around the pins (e.g. above the bottom sheet)
+  final EdgeInsets
+      fitPadding; // free space around the pins (e.g. above the bottom sheet)
 
   const AppMap({
     super.key,
@@ -30,7 +31,8 @@ class AppMap extends StatelessWidget {
   });
 
   /// Moves the camera so every pin is visible.
-  static void fitPins(MapController controller, List<MapPin> pins, EdgeInsets padding) {
+  static void fitPins(
+      MapController controller, List<MapPin> pins, EdgeInsets padding) {
     if (pins.isEmpty) return;
     controller.fitCamera(CameraFit.bounds(
       bounds: LatLngBounds.fromPoints(pins.map((p) => p.point).toList()),
@@ -49,11 +51,16 @@ class AppMap extends StatelessWidget {
         // Start with all pins visible
         initialCameraFit: points.isEmpty
             ? null
-            : CameraFit.bounds(bounds: LatLngBounds.fromPoints(points), padding: fitPadding, maxZoom: 15),
-        initialCenter: const LatLng(26.8, 30.8), // center of Egypt (used when there are no pins)
+            : CameraFit.bounds(
+                bounds: LatLngBounds.fromPoints(points),
+                padding: fitPadding,
+                maxZoom: 15),
+        initialCenter: const LatLng(
+            26.8, 30.8), // center of Egypt (used when there are no pins)
         initialZoom: 5.5,
         backgroundColor: const Color(0xFFEFE9DE),
-        interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+        interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
       ),
       children: [
         // 1. Map tiles from OpenStreetMap, tinted to match the beige design
@@ -87,14 +94,17 @@ class AppMap extends StatelessWidget {
                 point: pin.point,
                 width: 36,
                 height: 44,
-                alignment: Alignment.topCenter, // the tip of the pin is on the point
-                child: GestureDetector(onTap: pin.onTap, child: _PinWidget(label: pin.label)),
+                alignment:
+                    Alignment.topCenter, // the tip of the pin is on the point
+                child: GestureDetector(
+                    onTap: pin.onTap, child: _PinWidget(label: pin.label)),
               ),
           ],
         ),
 
         // 4. Attribution required by OpenStreetMap
-        const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
+        const SimpleAttributionWidget(
+            source: Text('OpenStreetMap contributors')),
       ],
     );
   }
@@ -119,8 +129,13 @@ class _PinWidget extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        const Icon(Icons.location_on, size: 44, color: AppColors.navy,
-            shadows: [Shadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2))]),
+        const Icon(Icons.location_on,
+            size: 44,
+            color: AppColors.navy,
+            shadows: [
+              Shadow(
+                  color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2))
+            ]),
         Positioned(
           top: 9,
           child: Container(
@@ -134,7 +149,11 @@ class _PinWidget extends StatelessWidget {
             ),
             child: label.isEmpty
                 ? const Icon(Icons.circle, size: 6, color: AppColors.gold)
-                : Text(label, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.white)),
+                : Text(label,
+                    style: const TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.white)),
           ),
         ),
       ],

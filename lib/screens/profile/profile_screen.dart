@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_navigation.dart';
 import '../../core/app_text_styles.dart';
 import '../../core/formatters.dart';
@@ -33,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final ProfileService _service = ProfileService.instance;
   ProfileStats _stats = const ProfileStats();
 
-  static const List<String> _languages = ['English', 'العربية', 'Français'];
+  static const List<String> _languages = ['English', 'العربية'];
 
   @override
   void initState() {
@@ -79,12 +80,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Edit profile', style: AppTextStyles.sectionTitle),
+        title:
+            Text('Edit profile'.tr(context), style: AppTextStyles.sectionTitle),
         content: Container(
-          decoration: BoxDecoration(color: AppColors.beige, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+              color: AppColors.beige, borderRadius: BorderRadius.circular(14)),
           child: AppTextField(
             controller: controller,
-            hint: 'Full name',
+            hint: 'Full name'.tr(context),
             icon: Icons.person_outline,
             fillColor: AppColors.beige,
           ),
@@ -92,11 +95,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textGrey)),
+            child: Text('Cancel'.tr(context),
+                style: const TextStyle(color: AppColors.textGrey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Save', style: TextStyle(color: AppColors.navy, fontWeight: FontWeight.w800)),
+            child: Text('Save'.tr(context),
+                style: const TextStyle(
+                    color: AppColors.navy, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -108,15 +114,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _pickLanguage(Profile profile) async {
-    final String? language =
-        await showOptionsSheet(context, title: 'Language', options: _languages, selected: profile.language);
+    final String? language = await showOptionsSheet(context,
+        title: 'Language'.tr(context),
+        options: _languages,
+        selected: profile.language);
     if (language != null) await _service.updateLanguage(language);
   }
 
   Future<void> _pickCurrency(Profile profile) async {
     final String? currency = await showOptionsSheet(
       context,
-      title: 'Currency',
+      title: 'Currency'.tr(context),
       options: Formatters.currencyNames.keys.toList(),
       subtitles: Formatters.currencyNames,
       selected: profile.currency,
@@ -131,7 +139,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final String? action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -142,12 +151,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 8),
               ListTile(
                 leading: const Icon(Icons.edit_outlined, color: AppColors.navy),
-                title: const Text('Edit profile', style: AppTextStyles.itemTitle),
+                title: Text('Edit profile'.tr(context),
+                    style: AppTextStyles.itemTitle),
                 onTap: () => Navigator.pop(context, 'edit'),
               ),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: AppColors.red),
-                title: Text('Sign out', style: AppTextStyles.itemTitle.copyWith(color: AppColors.red)),
+                title: Text('Sign out'.tr(context),
+                    style:
+                        AppTextStyles.itemTitle.copyWith(color: AppColors.red)),
                 onTap: () => Navigator.pop(context, 'signout'),
               ),
             ],
@@ -187,56 +199,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.only(top: 12, bottom: 24),
             children: [
               ScreenHeader(
-                overline: 'Your account',
-                title: 'Profile',
-                trailing: CircleIconButton(icon: Icons.tune, onTap: () => _showSettings(profile)),
+                overline: 'Your account'.tr(context),
+                title: 'Profile'.tr(context),
+                trailing: CircleIconButton(
+                    icon: Icons.tune, onTap: () => _showSettings(profile)),
               ),
               const SizedBox(height: 18),
               _buildProfileCard(profile),
               const SizedBox(height: 18),
-              _buildStats(),
+              _buildStats(context),
               const SizedBox(height: 22),
-              _buildSectionHeader('TRAVEL'),
+              _buildSectionHeader('TRAVEL'.tr(context)),
               _ProfileRow(
                 icon: Icons.map_outlined,
-                title: 'My trips',
-                subtitle: _stats.trips == 1 ? '1 saved itinerary' : '${_stats.trips} saved itineraries',
+                title: 'My trips'.tr(context),
+                subtitle: _stats.trips == 1
+                    ? (AppStrings.text(context, '1 saved itinerary'))
+                    : '${_stats.trips} saved itineraries',
                 onTap: () => _open(const MyTripsScreen()),
               ),
               _ProfileRow(
                 icon: Icons.favorite_border,
-                title: 'Favorites',
-                subtitle: _stats.favorites == 1 ? '1 saved place' : '${_stats.favorites} saved places',
+                title: 'Favorites'.tr(context),
+                subtitle: _stats.favorites == 1
+                    ? AppStrings.text(context, '1 saved place')
+                    : '${_stats.favorites} saved places',
                 onTap: () => _open(const FavoritesScreen()),
               ),
               const SizedBox(height: 22),
-              _buildSectionHeader('PREFERENCES'),
+              _buildSectionHeader('PREFERENCES'.tr(context)),
               _ProfileRow(
                 icon: Icons.translate,
-                title: 'Language',
+                title: 'Language'.tr(context),
                 subtitle: profile.language,
                 subtitleColor: const Color(0xFF6C8BB0),
                 onTap: () => _pickLanguage(profile),
               ),
               _ProfileRow(
                 icon: Icons.account_balance_wallet_outlined,
-                title: 'Currency',
-                subtitle: '${profile.currency} · ${Formatters.currencyNames[profile.currency] ?? ''}',
+                title: 'Currency'.tr(context),
+                subtitle:
+                    '${profile.currency} · ${Formatters.currencyNames[profile.currency] ?? ''}',
                 onTap: () => _pickCurrency(profile),
               ),
               _ProfileRow(
                 icon: Icons.notifications_none_rounded,
-                title: 'Notifications',
-                subtitle: profile.notificationsEnabled ? 'Trips, offers & tips' : 'Off',
+                title: 'Notifications'.tr(context),
+                subtitle: profile.notificationsEnabled
+                    ? 'Trips, offers & tips'.tr(context)
+                    : 'Off'.tr(context),
                 onTap: () => _open(const NotificationsScreen()),
               ),
               const SizedBox(height: 22),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: SecondaryButton(label: 'Sign in to another account', onTap: _signOut),
+                child: SecondaryButton(
+                    label: 'Sign in to another account'.tr(context),
+                    onTap: _signOut),
               ),
               const SizedBox(height: 18),
-              const Center(child: Text('Egypt Explorer · Version 1.0', style: AppTextStyles.tiny)),
+              Center(
+                  child: Text('Egypt Explorer · Version 1.0',
+                      style: AppTextStyles.tiny)),
             ],
           ),
         );
@@ -250,7 +274,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(
+            color: AppColors.navy, borderRadius: BorderRadius.circular(18)),
         child: Row(
           children: [
             // Avatar + small camera badge
@@ -263,9 +288,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 60,
                     height: 60,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(
+                        color: AppColors.gold,
+                        borderRadius: BorderRadius.circular(14)),
                     child: Text(Formatters.initials(profile.fullName),
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                        style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.navy)),
                   ),
                   Positioned(
                     right: 0,
@@ -278,7 +308,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.navy, width: 1.5),
                       ),
-                      child: const Icon(Icons.photo_camera_outlined, size: 11, color: AppColors.textGrey),
+                      child: const Icon(Icons.photo_camera_outlined,
+                          size: 11, color: AppColors.textGrey),
                     ),
                   ),
                 ],
@@ -289,22 +320,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(profile.fullName.isEmpty ? 'Traveler' : profile.fullName,
+                  Text(
+                      profile.fullName.isEmpty
+                          ? 'Traveler'.tr(context)
+                          : profile.fullName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.white)),
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.white)),
                   const SizedBox(height: 4),
                   Text(profile.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: Color(0xFFC9D0D8))),
+                      style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFFC9D0D8))),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome, size: 12, color: AppColors.gold),
+                      const Icon(Icons.auto_awesome,
+                          size: 12, color: AppColors.gold),
                       const SizedBox(width: 4),
-                      Text('Explorer since ${profile.createdAt.year}',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.gold)),
+                      Text(
+                          '${'Explorer since'.tr(context)} ${profile.createdAt.year}',
+                          style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.gold)),
                     ],
                   ),
                 ],
@@ -323,30 +368,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   /// 3  |  8  |  14
-  Widget _buildStats() {
+  Widget _buildStats(BuildContext context) {
     Widget stat(int value, String label) => Expanded(
           child: Column(
             children: [
-              Text('$value', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
+              Text('$value',
+                  style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy)),
               const SizedBox(height: 4),
               Text(label, style: AppTextStyles.tiny),
             ],
           ),
         );
-    Widget divider() => Container(width: 1, height: 34, color: AppColors.border);
+    Widget divider() =>
+        Container(width: 1, height: 34, color: AppColors.border);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         padding: const EdgeInsets.only(bottom: 16),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+        decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: AppColors.border))),
         child: Row(
           children: [
-            stat(_stats.trips, 'Trips'),
+            stat(_stats.trips, 'Trips'.tr(context)),
             divider(),
             stat(_stats.favorites, 'Favorites'),
             divider(),
-            stat(_stats.placesVisited, 'Places visited'),
+            stat(_stats.placesVisited, 'Places visited'.tr(context)),
           ],
         ),
       ),
@@ -386,13 +437,16 @@ class _ProfileRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Container(
           height: 64,
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+          decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppColors.border))),
           child: Row(
             children: [
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: AppColors.beige, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                    color: AppColors.beige,
+                    borderRadius: BorderRadius.circular(10)),
                 child: Icon(icon, size: 18, color: AppColors.navy),
               ),
               const SizedBox(width: 14),
@@ -403,11 +457,14 @@ class _ProfileRow extends StatelessWidget {
                   children: [
                     Text(title, style: AppTextStyles.itemTitle),
                     const SizedBox(height: 3),
-                    Text(subtitle, style: AppTextStyles.tiny.copyWith(color: subtitleColor)),
+                    Text(subtitle,
+                        style:
+                            AppTextStyles.tiny.copyWith(color: subtitleColor)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20, color: AppColors.textGrey),
+              const Icon(Icons.chevron_right,
+                  size: 20, color: AppColors.textGrey),
             ],
           ),
         ),

@@ -32,6 +32,8 @@ class AuthService {
         return 'Please confirm your email, then sign in.';
       }
       return null;
+    } on AuthRetryableFetchException {
+      return 'No internet connection. Please try again.';
     } on AuthException catch (e) {
       return e.message;
     } catch (_) {
@@ -40,12 +42,18 @@ class AuthService {
   }
 
   /// Signs in with email & password. Returns null on success, or an error message.
-  Future<String?> signIn({required String email, required String password}) async {
+  Future<String?> signIn(
+      {required String email, required String password}) async {
     try {
-      await _db.auth.signInWithPassword(email: email.trim(), password: password);
+      await _db.auth
+          .signInWithPassword(email: email.trim(), password: password);
       return null;
+    } on AuthRetryableFetchException {
+      return 'No internet connection. Please try again.';
     } on AuthException catch (e) {
-      return e.message == 'Invalid login credentials' ? 'Wrong email or password.' : e.message;
+      return e.message == 'Invalid login credentials'
+          ? 'Wrong email or password.'
+          : e.message;
     } catch (_) {
       return 'No internet connection. Please try again.';
     }
@@ -69,7 +77,9 @@ class AuthService {
     if (error is AuthException) return true; // e.g. invalid refresh token
     if (error is PostgrestException) {
       // PGRST301 / PGRST303 = JWT invalid or expired
-      return error.code == 'PGRST301' || error.code == 'PGRST303' || error.message.contains('JWT');
+      return error.code == 'PGRST301' ||
+          error.code == 'PGRST303' ||
+          error.message.contains('JWT');
     }
     return false;
   }

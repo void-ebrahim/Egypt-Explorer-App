@@ -1,14 +1,23 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 
 /// Small helper functions that turn raw data into nice text.
 class Formatters {
   Formatters._();
 
   /// The currency chosen in Profile > Currency (EGP, USD or EUR).
-  static String currency = 'EGP';
+  static final ValueNotifier<String> currencyValue =
+      ValueNotifier<String>('EGP');
+
+  static String get currency => currencyValue.value;
+  static set currency(String value) => currencyValue.value = value;
 
   /// Fixed exchange rates (how many EGP = 1 unit of the currency).
-  static const Map<String, double> _egpPerUnit = {'EGP': 1, 'USD': 48.5, 'EUR': 52.5};
+  static const Map<String, double> _egpPerUnit = {
+    'EGP': 1,
+    'USD': 48.5,
+    'EUR': 52.5
+  };
 
   static const Map<String, String> currencyNames = {
     'EGP': 'Egyptian Pound',
@@ -48,20 +57,36 @@ class Formatters {
 
   /// 2.5 -> "2.5 hrs",  1.0 -> "1 hr",  3.0 -> "3 hrs"
   static String hours(num value) {
-    final String text = value == value.roundToDouble() ? value.toInt().toString() : value.toString();
+    final String text = value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toString();
     return value == 1 ? '$text hr' : '$text hrs';
   }
 
   /// DateTime -> "SAT, OCT 12"
   static String shortDate(DateTime date) {
     const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const months = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC'
+    ];
     return '${days[date.weekday - 1]}, ${months[date.month - 1]} ${date.day}';
   }
 
   /// "Ahmed Sayed" -> "AS"
   static String initials(String name) {
-    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words =
+        name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty) return '?';
     if (words.length == 1) return words.first[0].toUpperCase();
     return (words.first[0] + words.last[0]).toUpperCase();
@@ -72,7 +97,8 @@ class Formatters {
     double toRad(double deg) => deg * pi / 180;
     final double dLat = toRad(lat2 - lat1);
     final double dLng = toRad(lng2 - lng1);
-    final double h = pow(sin(dLat / 2), 2) + cos(toRad(lat1)) * cos(toRad(lat2)) * pow(sin(dLng / 2), 2);
+    final double h = pow(sin(dLat / 2), 2) +
+        cos(toRad(lat1)) * cos(toRad(lat2)) * pow(sin(dLng / 2), 2);
     return 6371 * 2 * asin(sqrt(h));
   }
 }

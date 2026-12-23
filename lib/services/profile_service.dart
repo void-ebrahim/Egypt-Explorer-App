@@ -2,15 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/formatters.dart';
+import '../core/app_locale.dart';
 import '../models/app_notification.dart';
 import '../models/profile.dart';
 
 /// The user's profile, settings, statistics and notifications.
 class ProfileService {
-  ProfileService._();
-  static final ProfileService instance = ProfileService._();
+  ProfileService._(this._db);
+  static final ProfileService instance =
+      ProfileService._(Supabase.instance.client);
 
-  final SupabaseClient _db = Supabase.instance.client;
+  ProfileService({required SupabaseClient client}) : _db = client;
+
+  final SupabaseClient _db;
 
   /// The current profile. Screens listen to it (e.g. "HELLO, AHMED" on Home).
   final ValueNotifier<Profile?> profile = ValueNotifier<Profile?>(null);
@@ -23,10 +27,13 @@ class ProfileService {
   // ---------------------------------------------------------------------------
 
   Future<Profile> loadProfile() async {
-    final Map<String, dynamic> row = await _db.from('profiles').select().single();
+    final Map<String, dynamic> row =
+        await _db.from('profiles').select().single();
     final Profile loaded = Profile.fromJson(row);
     profile.value = loaded;
-    Formatters.currency = loaded.currency; // prices everywhere use this currency
+    AppLocale.setLanguage(loaded.language);
+    Formatters.currency =
+        loaded.currency; // prices everywhere use this currency
     return loaded;
   }
 
@@ -38,9 +45,15 @@ class ProfileService {
     await loadProfile();
   }
 
-  Future<void> updateName(String fullName) => _update({'full_name': fullName.trim()});
-  Future<void> updateLanguage(String language) => _update({'language': language});
-  Future<void> updateCurrency(String currency) => _update({'currency': currency});
+  Future<void> updateName(String fullName) =>
+      _update({'full_name': fullName.trim()});
+  Future<void> updateLanguage(String language) async {
+    await _update({'language': language});
+    AppLocale.setLanguage(language);
+  }
+
+  Future<void> updateCurrency(String currency) =>
+      _update({'currency': currency});
   Future<void> updateNotifications(bool enabled) async {
     await _update({'notifications_enabled': enabled});
     if (!enabled) hasUnread.value = false;
@@ -69,18 +82,32 @@ class ProfileService {
   // ---------------------------------------------------------------------------
 
   Future<List<AppNotification>> fetchNotifications() async {
-    final List<dynamic> rows =
-        await _db.from('notifications').select().order('created_at', ascending: false);
-    final list = rows.map((row) => AppNotification.fromJson(row as Map<String, dynamic>)).toList();
+    final List<dynamic> rows = await _db
+        .from('notifications')
+        .select()
+        .order('created_at', ascending: false);
+    final list = rows
+        .map((row) => AppNotification.fromJson(row as Map<String, dynamic>))
+        .toList();
     final bool enabled = profile.value?.notificationsEnabled ?? true;
-    hasUnread.value = enabled && list.any((n) => !n.isRead); // no dot when notifications are off
+    hasUnread.value = enabled &&
+        list.any((n) => !n.isRead); // no dot when notifications are off
     return list;
   }
 
   /// Called when the notifications screen is opened.
   Future<void> markAllRead() async {
-    await _db.from('notifications').update({'is_read': true}).eq('is_read', false);
+    await _db
+        .from('notifications')
+        .update({'is_read': true}).eq('is_read', false);
     hasUnread.value = false;
+  }
+
+  /// Deletes one notification owned by the signed-in user, then refreshes the
+  /// unread indicator from the remaining rows.
+  Future<void> deleteNotification(int notificationId) async {
+    await _db.from('notifications').delete().eq('id', notificationId);
+    await fetchNotifications();
   }
 
   void clear() {

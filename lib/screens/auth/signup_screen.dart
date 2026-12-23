@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_text_styles.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/common.dart';
@@ -33,11 +34,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   /// Returns an error message, or null if the form is OK.
   String? _validate() {
-    if (_nameController.text.trim().length < 2) return 'Please enter your full name.';
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_emailController.text.trim())) {
+    if (_nameController.text.trim().length < 2) {
+      return 'Please enter your full name.';
+    }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+        .hasMatch(_emailController.text.trim())) {
       return 'Please enter a valid email address.';
     }
-    if (_passwordController.text.length < 6) return 'The password must have at least 6 characters.';
+    if (_passwordController.text.length < 6) {
+      return 'The password must have at least 6 characters.';
+    }
     return null;
   }
 
@@ -83,27 +89,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: CircleIconButton(icon: Icons.arrow_back, onTap: () => Navigator.pop(context)),
+              child: CircleIconButton(
+                  icon: Icons.arrow_back, onTap: () => Navigator.pop(context)),
             ),
             const SizedBox(height: 14),
             const AuthHeroImage(height: 150),
             const SizedBox(height: 24),
-            const Text('JOIN EGYPT EXPLORER', style: AppTextStyles.overline),
+            Text('JOIN EGYPT EXPLORER'.tr(context),
+                style: AppTextStyles.overline),
             const SizedBox(height: 6),
-            const Text('Create account', style: AppTextStyles.pageTitle),
+            Text('Create account'.tr(context), style: AppTextStyles.pageTitle),
             const SizedBox(height: 6),
-            const Text('Save trips, favorite places and chat with Nefertari.', style: AppTextStyles.small),
+            Text(
+                'Save trips, favorite places and chat with Nefertari.'
+                    .tr(context),
+                style: AppTextStyles.small),
             const SizedBox(height: 22),
             AppTextField(
               controller: _nameController,
-              hint: 'Full name',
+              hint: 'Full name'.tr(context),
               icon: Icons.person_outline,
               fillColor: AppColors.beige,
             ),
             const SizedBox(height: 12),
             AppTextField(
               controller: _emailController,
-              hint: 'Email address',
+              hint: 'Email address'.tr(context),
               icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               fillColor: AppColors.beige,
@@ -111,18 +122,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 12),
             AppTextField(
               controller: _passwordController,
-              hint: 'Password (6+ characters)',
+              hint: 'Password (6+ characters)'.tr(context),
               icon: Icons.lock_outline,
               obscure: _hidePassword,
               fillColor: AppColors.beige,
               suffix: GestureDetector(
                 onTap: () => setState(() => _hidePassword = !_hidePassword),
-                child: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                    size: 20, color: AppColors.textGrey),
+                child: Icon(
+                    _hidePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: AppColors.textGrey),
               ),
             ),
             const SizedBox(height: 22),
-            PrimaryButton(label: 'Create account', icon: Icons.person_add_alt_1_outlined, isLoading: _isLoading, onTap: _signUp),
+            PrimaryButton(
+                label: 'Create account'.tr(context),
+                icon: Icons.person_add_alt_1_outlined,
+                isLoading: _isLoading,
+                onTap: _signUp),
             const SizedBox(height: 18),
             AuthSwitchLink(
               question: 'Already have an account? ',

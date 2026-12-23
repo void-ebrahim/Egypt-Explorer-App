@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
 import '../../core/app_navigation.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_text_styles.dart';
 import '../../core/formatters.dart';
 import '../../models/trip.dart';
+import '../../models/trip_date_groups.dart';
 import '../../services/trip_service.dart';
 import '../../widgets/common.dart';
 import '../../widgets/sub_page.dart';
@@ -12,7 +14,9 @@ import '../trip/trip_result_screen.dart';
 
 /// Profile > My trips: the saved itineraries.
 class MyTripsScreen extends StatefulWidget {
-  const MyTripsScreen({super.key});
+  final Future<List<Trip>> Function()? loadTrips;
+
+  const MyTripsScreen({super.key, this.loadTrips});
 
   @override
   State<MyTripsScreen> createState() => _MyTripsScreenState();
@@ -35,23 +39,28 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       _error = null;
     });
     try {
-      final trips = await TripService.instance.fetchSavedTrips();
-      setState(() => _trips = trips);
+      final trips =
+          await (widget.loadTrips ?? TripService.instance.fetchSavedTrips)();
+      if (mounted) setState(() => _trips = trips);
     } catch (_) {
-      setState(() => _error = 'Could not load your trips.');
+      if (mounted) setState(() => _error = 'Could not load your trips.');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _openTrip(Trip trip) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => TripResultScreen(trip: trip)));
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => TripResultScreen(trip: trip)));
     _load(); // the trip may have been deleted or unsaved
   }
 
   @override
   Widget build(BuildContext context) {
-    return SubPage(overline: 'Travel', title: 'My trips', body: _buildBody());
+    return SubPage(
+        overline: 'Travel'.tr(context),
+        title: 'My trips'.tr(context),
+        body: _buildBody());
   }
 
   Widget _buildBody() {
@@ -60,32 +69,61 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     if (_trips.isEmpty) {
       return Column(
         children: [
-          const Expanded(
+          Expanded(
             child: EmptyView(
               icon: Icons.map_outlined,
-              title: 'No saved trips yet',
-              message: 'Generate a trip and tap "Save trip" to keep it here.',
+              title: 'No saved trips yet'.tr(context),
+              message: 'Generate a trip and tap "Save trip" to keep it here.'
+                  .tr(context),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: PrimaryButton(
-              label: 'Plan a trip',
+              label: 'Plan a trip'.tr(context),
               icon: Icons.auto_awesome,
-              onTap: () => AppNavigation.goToTab(context, AppNavigation.planTab),
+              onTap: () =>
+                  AppNavigation.goToTab(context, AppNavigation.planTab),
             ),
           ),
         ],
       );
     }
 
-    return ListView.separated(
+    final groups = TripDateGroups.from(_trips);
+    return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      itemCount: _trips.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => _TripCard(trip: _trips[index], onTap: () => _openTrip(_trips[index])),
+      children: [
+        if (groups.upcoming.isNotEmpty) ...[
+          _TripSectionTitle('Upcoming and current'.tr(context)),
+          for (final trip in groups.upcoming) ...[
+            _TripCard(trip: trip, onTap: () => _openTrip(trip)),
+            const SizedBox(height: 12),
+          ],
+        ],
+        if (groups.past.isNotEmpty) ...[
+          if (groups.upcoming.isNotEmpty) const SizedBox(height: 12),
+          _TripSectionTitle('Past'.tr(context)),
+          for (final trip in groups.past) ...[
+            _TripCard(trip: trip, onTap: () => _openTrip(trip)),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ],
     );
   }
+}
+
+class _TripSectionTitle extends StatelessWidget {
+  final String title;
+
+  const _TripSectionTitle(this.title);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
+        child: Text(title, style: AppTextStyles.sectionTitle),
+      );
 }
 
 /// Saved trip card: photo | title, days, travelers | total.
@@ -97,7 +135,8 @@ class _TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int stops = trip.tripDays.fold(0, (sum, day) => sum + day.stops.length);
+    final int stops =
+        trip.tripDays.fold(0, (sum, day) => sum + day.stops.length);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -111,7 +150,8 @@ class _TripCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: SizedBox(width: 72, height: 72, child: AppImage(trip.coverImage)),
+              child: SizedBox(
+                  width: 72, height: 72, child: AppImage(trip.coverImage)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -120,10 +160,17 @@ class _TripCard extends StatelessWidget {
                 children: [
                   Text(trip.title, style: AppTextStyles.itemTitle),
                   const SizedBox(height: 4),
-                  Text('${trip.days} days · ${trip.travelers} travelers · $stops stops', style: AppTextStyles.small),
+                  Text(
+                      '${'${trip.days} days'.tr(context)} · '
+                      '${'${trip.travelers} travelers'.tr(context)} · '
+                      '${'$stops stops'.tr(context)}',
+                      style: AppTextStyles.small),
                   const SizedBox(height: 6),
                   Text(Formatters.money(trip.totalCost),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy)),
                 ],
               ),
             ),

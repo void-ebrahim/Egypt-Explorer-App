@@ -1,4 +1,4 @@
-/// Connection details of the Supabase backend (project "egypt-explorer").
+/// Connection details of the Supabase backend (project "egypt-explorer-final").
 ///
 /// The publishable key is PUBLIC by design: it can only do what the
 /// Row Level Security policies in the database allow
@@ -6,7 +6,8 @@
 class SupabaseConfig {
   SupabaseConfig._();
 
-  static const String url = 'https://bgmlweshygytvuvsclqe.supabase.co';
+  static const String url = 'https://ulnreozppjjafitcrmwc.supabase.co';
 
-  static const String publishableKey = 'sb_publishable_Agq_WYUgOproBsf76acpbQ_yBrj7or2';
+  static const String publishableKey =
+      'sb_publishable_SrUNMOtarJwEaTJg9q46wg_jwd_RxnV';
 }

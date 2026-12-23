@@ -30,6 +30,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _load() async {
     try {
       final places = await _service.fetchPlaces();
+      if (!mounted) return;
       setState(() => _places = places);
     } catch (_) {
       if (mounted) showMessage(context, 'Could not load places.');
@@ -48,7 +49,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           : ValueListenableBuilder<Set<int>>(
               valueListenable: _service.favoriteIds,
               builder: (context, favoriteIds, _) {
-                final favorites = _places.where((p) => favoriteIds.contains(p.id)).toList();
+                final favorites =
+                    _places.where((p) => favoriteIds.contains(p.id)).toList();
                 if (favorites.isEmpty) {
                   return const EmptyView(
                     icon: Icons.favorite_border,
@@ -59,11 +61,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   itemCount: favorites.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 16),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 16),
                   itemBuilder: (context, index) => PlaceCard(
                     place: favorites[index],
-                    onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: favorites[index]))),
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                PlaceDetailsScreen(place: favorites[index]))),
                   ),
                 );
               },

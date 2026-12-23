@@ -13,6 +13,7 @@
 // Names written between **double stars** are shown in bold in the app.
 // =============================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { buildArabicAnswer } from "./assistant_brain.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -92,12 +93,14 @@ function bold(name: string): string {
 // The "brain": question -> answer
 // -----------------------------------------------------------------------------
 function buildAnswer(message: string, places: Place[], firstName: string): Answer {
+  const arabicAnswer = buildArabicAnswer(message, places);
+  if (arabicAnswer) return arabicAnswer;
   const text = message.toLowerCase();
   const city = findCity(text);
   const place = findPlace(text, places);
 
   // 1) Greeting
-  if (text.length < 25 && hasAny(text, ["hi", "hello", "hey", "marhaban", "salam", "ahlan"])) {
+  if (text.length < 25 && /^(hi|hello|hey|marhaban|salam|ahlan)[!. ]*$/.test(text)) {
     return {
       text: `Marhaban, ${firstName}! How can I help you explore Egypt today? You can ask me about places, prices, the best time to visit or a full itinerary.`,
       placeIds: [],

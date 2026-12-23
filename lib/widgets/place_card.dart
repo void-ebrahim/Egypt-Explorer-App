@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_strings.dart';
 import '../core/app_text_styles.dart';
 import '../core/formatters.dart';
+import '../core/place_localizations.dart';
 import '../models/place.dart';
 import 'common.dart';
 
@@ -36,8 +38,8 @@ class PlaceCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            _buildImage(),
-            _buildDetails(),
+            _buildImage(context),
+            _buildDetails(context),
           ],
         ),
       ),
@@ -47,7 +49,8 @@ class PlaceCard extends StatelessWidget {
   // ---------------------------------------------------------------------------
   // Top part: photo + category badge + heart button
   // ---------------------------------------------------------------------------
-  Widget _buildImage() {
+  Widget _buildImage(BuildContext context) {
+    final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
     return SizedBox(
       height: 134,
       width: double.infinity,
@@ -66,7 +69,8 @@ class PlaceCard extends StatelessWidget {
                 color: AppColors.badgeBackground,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text(place.category, style: AppTextStyles.badge),
+              child: Text(PlaceLocalizations.category(place, arabic: arabic),
+                  style: AppTextStyles.badge),
             ),
           ),
 
@@ -80,7 +84,8 @@ class PlaceCard extends StatelessWidget {
   // ---------------------------------------------------------------------------
   // Bottom part: title, location, rating, price
   // ---------------------------------------------------------------------------
-  Widget _buildDetails() {
+  Widget _buildDetails(BuildContext context) {
+    final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       child: Row(
@@ -92,7 +97,7 @@ class PlaceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  place.name,
+                  PlaceLocalizations.name(place, arabic: arabic),
                   style: AppTextStyles.cardTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -100,11 +105,12 @@ class PlaceCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textGrey),
+                    const Icon(Icons.location_on_outlined,
+                        size: 14, color: AppColors.textGrey),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        place.location,
+                        PlaceLocalizations.location(place, arabic: arabic),
                         style: AppTextStyles.small,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -122,15 +128,17 @@ class PlaceCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.star_rounded, size: 16, color: AppColors.gold),
+                  const Icon(Icons.star_rounded,
+                      size: 16, color: AppColors.gold),
                   const SizedBox(width: 2),
                   Text(place.rating.toString(), style: AppTextStyles.small),
                 ],
               ),
               const SizedBox(height: 4),
-              Text(place.price == 0 ? 'Free' : Formatters.money(place.price), style: AppTextStyles.price),
+              Text(place.price == 0 ? 'Free' : Formatters.money(place.price),
+                  style: AppTextStyles.price),
               const SizedBox(height: 2),
-              const Text('estimated', style: AppTextStyles.tiny),
+              Text('estimated'.tr(context), style: AppTextStyles.tiny),
             ],
           ),
         ],

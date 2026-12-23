@@ -3,8 +3,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_text_styles.dart';
 import '../../core/formatters.dart';
+import '../../core/place_localizations.dart';
 import '../../models/place.dart';
 import '../../widgets/app_map.dart';
 import '../../widgets/common.dart';
@@ -48,7 +50,11 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          Positioned.fill(child: AppMap(controller: _mapController, pins: _pins, fitPadding: padding)),
+          Positioned.fill(
+              child: AppMap(
+                  controller: _mapController,
+                  pins: _pins,
+                  fitPadding: padding)),
           Positioned(
             top: 0,
             left: 0,
@@ -59,7 +65,9 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                 child: Row(
                   children: [
                     CircleIconButton(
-                        icon: Icons.arrow_back, background: AppColors.white, onTap: () => Navigator.pop(context)),
+                        icon: Icons.arrow_back,
+                        background: AppColors.white,
+                        onTap: () => Navigator.pop(context)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Container(
@@ -68,14 +76,21 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10)],
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x14000000), blurRadius: 10)
+                          ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(widget.title, style: AppTextStyles.label),
                             const SizedBox(height: 2),
-                            Text(widget.places.length == 1 ? '1 place' : '${widget.places.length} places',
+                            Text(
+                                AppStrings.text(
+                                    context,
+                                    widget.places.length == 1
+                                        ? '1 place'
+                                        : '${widget.places.length} places'),
                                 style: AppTextStyles.tiny),
                           ],
                         ),
@@ -85,7 +100,8 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                     CircleIconButton(
                       icon: Icons.my_location,
                       background: AppColors.white,
-                      onTap: () => AppMap.fitPins(_mapController, _pins, padding),
+                      onTap: () =>
+                          AppMap.fitPins(_mapController, _pins, padding),
                     ),
                   ],
                 ),
@@ -93,7 +109,11 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
             ),
           ),
           if (_selected != null)
-            Positioned(left: 16, right: 16, bottom: 24, child: SafeArea(child: _buildPlaceCard(_selected!))),
+            Positioned(
+                left: 16,
+                right: 16,
+                bottom: 24,
+                child: SafeArea(child: _buildPlaceCard(_selected!))),
         ],
       ),
     );
@@ -101,35 +121,47 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
 
   /// Small white card of the selected place.
   Widget _buildPlaceCard(Place place) {
+    final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
     return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place))),
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place))),
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 14, offset: Offset(0, 4))],
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x22000000), blurRadius: 14, offset: Offset(0, 4))
+          ],
         ),
         child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: SizedBox(width: 64, height: 64, child: AppImage(place.imagePath)),
+              child: SizedBox(
+                  width: 64, height: 64, child: AppImage(place.imagePath)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.itemTitle),
+                  Text(PlaceLocalizations.name(place, arabic: arabic),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.itemTitle),
                   const SizedBox(height: 4),
-                  Text(place.location, style: AppTextStyles.small),
+                  Text(PlaceLocalizations.location(place, arabic: arabic),
+                      style: AppTextStyles.small),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 14, color: AppColors.gold),
+                      const Icon(Icons.star_rounded,
+                          size: 14, color: AppColors.gold),
                       const SizedBox(width: 2),
-                      Text('${place.rating}  ·  ${place.price == 0 ? 'Free' : Formatters.money(place.price)}',
+                      Text(
+                          '${place.rating}  ·  ${place.price == 0 ? 'Free'.tr(context) : Formatters.money(place.price)}',
                           style: AppTextStyles.small),
                     ],
                   ),

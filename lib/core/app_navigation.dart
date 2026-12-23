@@ -19,7 +19,8 @@ class AppNavigation {
   static final ValueNotifier<int> tab = ValueNotifier<int>(homeTab);
 
   /// Category filter for Explore, set by the Home category tiles ("All" = no filter).
-  static final ValueNotifier<String> exploreCategory = ValueNotifier<String>('All');
+  static final ValueNotifier<String> exploreCategory =
+      ValueNotifier<String>('All');
 
   /// A trip to edit: PlanTripScreen fills its form with it ("Edit trip" button).
   static final ValueNotifier<Trip?> tripToEdit = ValueNotifier<Trip?>(null);

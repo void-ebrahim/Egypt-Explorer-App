@@ -26,8 +26,10 @@ class PlaceService {
   Future<List<Place>> fetchPlaces({bool refresh = false}) async {
     if (_places.isNotEmpty && !refresh) return _places;
 
-    final List<dynamic> rows = await _db.from('places').select().order('rating', ascending: false);
-    _places = rows.map((row) => Place.fromJson(row as Map<String, dynamic>)).toList();
+    final List<dynamic> rows =
+        await _db.from('places').select().order('rating', ascending: false);
+    _places =
+        rows.map((row) => Place.fromJson(row as Map<String, dynamic>)).toList();
     return _places;
   }
 
@@ -79,7 +81,8 @@ class PlaceService {
   // ---------------------------------------------------------------------------
 
   Future<bool> isVisited(int placeId) async {
-    final List<dynamic> rows = await _db.from('visits').select('place_id').eq('place_id', placeId);
+    final List<dynamic> rows =
+        await _db.from('visits').select('place_id').eq('place_id', placeId);
     return rows.isNotEmpty;
   }
 

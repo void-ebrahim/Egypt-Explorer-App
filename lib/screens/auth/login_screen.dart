@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_strings.dart';
 import '../../core/app_text_styles.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/common.dart';
@@ -41,7 +42,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // 2. Ask Supabase
     setState(() => _isLoading = true);
-    final String? error = await AuthService.instance.signIn(email: email, password: password);
+    final String? error =
+        await AuthService.instance.signIn(email: email, password: password);
     if (error != null) {
       setState(() => _isLoading = false);
       if (mounted) showMessage(context, error);
@@ -58,7 +60,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (_) {
       setState(() => _isLoading = false);
-      if (mounted) showMessage(context, 'Could not load your account. Please try again.');
+      if (mounted) {
+        showMessage(context, 'Could not load your account. Please try again.');
+      }
     }
   }
 
@@ -72,15 +76,18 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const AuthHeroImage(),
             const SizedBox(height: 26),
-            const Text('WELCOME BACK', style: AppTextStyles.overline),
+            Text('WELCOME BACK'.tr(context), style: AppTextStyles.overline),
             const SizedBox(height: 6),
-            const Text('Sign in', style: AppTextStyles.pageTitle),
+            Text('Sign in'.tr(context), style: AppTextStyles.pageTitle),
             const SizedBox(height: 6),
-            const Text('Your trips, favorites and chats are waiting for you.', style: AppTextStyles.small),
+            Text(
+                'Your trips, favorites and chats are waiting for you.'
+                    .tr(context),
+                style: AppTextStyles.small),
             const SizedBox(height: 22),
             AppTextField(
               controller: _emailController,
-              hint: 'Email address',
+              hint: 'Email address'.tr(context),
               icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               fillColor: AppColors.beige,
@@ -88,23 +95,32 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 12),
             AppTextField(
               controller: _passwordController,
-              hint: 'Password',
+              hint: 'Password'.tr(context),
               icon: Icons.lock_outline,
               obscure: _hidePassword,
               fillColor: AppColors.beige,
               suffix: GestureDetector(
                 onTap: () => setState(() => _hidePassword = !_hidePassword),
-                child: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                    size: 20, color: AppColors.textGrey),
+                child: Icon(
+                    _hidePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: AppColors.textGrey),
               ),
             ),
             const SizedBox(height: 22),
-            PrimaryButton(label: 'Sign in', icon: Icons.login_rounded, isLoading: _isLoading, onTap: _signIn),
+            PrimaryButton(
+                label: 'Sign in'.tr(context),
+                icon: Icons.login_rounded,
+                isLoading: _isLoading,
+                onTap: _signIn),
             const SizedBox(height: 18),
             AuthSwitchLink(
               question: 'New to Egypt Explorer? ',
               action: 'Create account',
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen())),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const SignUpScreen())),
             ),
           ],
         ),
@@ -147,12 +163,19 @@ class AuthHeroImage extends StatelessWidget {
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text('Egypt Explorer',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.white)),
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.white)),
                     SizedBox(height: 2),
-                    Text('DISCOVER EGYPT',
-                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppColors.gold)),
+                    Text('DISCOVER EGYPT'.tr(context),
+                        style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2,
+                            color: AppColors.gold)),
                   ],
                 ),
               ],
@@ -170,7 +193,11 @@ class AuthSwitchLink extends StatelessWidget {
   final String action;
   final VoidCallback onTap;
 
-  const AuthSwitchLink({super.key, required this.question, required this.action, required this.onTap});
+  const AuthSwitchLink(
+      {super.key,
+      required this.question,
+      required this.action,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -181,8 +208,14 @@ class AuthSwitchLink extends StatelessWidget {
           text: TextSpan(
             style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5),
             children: [
-              TextSpan(text: question, style: const TextStyle(color: AppColors.textGrey, fontWeight: FontWeight.w500)),
-              TextSpan(text: action, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w800)),
+              TextSpan(
+                  text: question,
+                  style: const TextStyle(
+                      color: AppColors.textGrey, fontWeight: FontWeight.w500)),
+              TextSpan(
+                  text: action,
+                  style: const TextStyle(
+                      color: AppColors.gold, fontWeight: FontWeight.w800)),
             ],
           ),
         ),

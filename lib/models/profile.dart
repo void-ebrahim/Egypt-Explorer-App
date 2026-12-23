@@ -43,5 +43,6 @@ class ProfileStats {
   final int favorites;
   final int placesVisited;
 
-  const ProfileStats({this.trips = 0, this.favorites = 0, this.placesVisited = 0});
+  const ProfileStats(
+      {this.trips = 0, this.favorites = 0, this.placesVisited = 0});
 }

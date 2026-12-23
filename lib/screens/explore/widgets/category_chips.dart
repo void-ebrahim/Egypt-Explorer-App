@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_strings.dart';
 import '../../../core/app_text_styles.dart';
 
 /// Horizontal list of filter chips: All / Cairo / Luxor / Aswan / Red Sea.
@@ -40,7 +41,7 @@ class CategoryChips extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                category,
+                category.tr(context),
                 style: AppTextStyles.chip.copyWith(
                   color: isSelected ? AppColors.white : AppColors.chipText,
                 ),

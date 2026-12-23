@@ -40,7 +40,9 @@ class MainShell extends StatelessWidget {
       valueListenable: AppNavigation.tab,
       builder: (context, currentTab, _) {
         return Scaffold(
-          backgroundColor: currentTab == AppNavigation.assistantTab ? AppColors.beige : AppColors.background,
+          backgroundColor: currentTab == AppNavigation.assistantTab
+              ? AppColors.beige
+              : AppColors.background,
           body: IndexedStack(index: currentTab, children: _tabs),
           bottomNavigationBar: AppBottomNavBar(
             currentIndex: currentTab,
