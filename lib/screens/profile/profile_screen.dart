@@ -34,7 +34,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final ProfileService _service = ProfileService.instance;
   ProfileStats _stats = const ProfileStats();
 
+  /// Labels shown in the picker. The database stores 'English' / 'Arabic'.
   static const List<String> _languages = ['English', 'العربية'];
+  static const Map<String, String> _languageValues = {
+    'English': 'English',
+    'العربية': 'Arabic',
+  };
+
+  /// The stored value ('Arabic') -> the label shown in the app ('العربية').
+  static String _languageLabel(String stored) {
+    for (final entry in _languageValues.entries) {
+      if (entry.value == stored) return entry.key;
+    }
+    return 'English';
+  }
 
   @override
   void initState() {
@@ -114,11 +127,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _pickLanguage(Profile profile) async {
-    final String? language = await showOptionsSheet(context,
+    final String? label = await showOptionsSheet(context,
         title: 'Language'.tr(context),
         options: _languages,
-        selected: profile.language);
-    if (language != null) await _service.updateLanguage(language);
+        selected: _languageLabel(profile.language));
+    // The sheet returns the label; the database only accepts English / Arabic.
+    if (label != null) {
+      await _service.updateLanguage(_languageValues[label]!);
+    }
   }
 
   Future<void> _pickCurrency(Profile profile) async {
@@ -231,7 +247,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _ProfileRow(
                 icon: Icons.translate,
                 title: 'Language'.tr(context),
-                subtitle: profile.language,
+                subtitle: _languageLabel(profile.language),
                 subtitleColor: const Color(0xFF6C8BB0),
                 onTap: () => _pickLanguage(profile),
               ),
