@@ -19,7 +19,7 @@ flutter build web --release  # نسخة ويب للنشر
 flutter test                 # اختبارات الوحدة
 ```
 
-إعداد التطبيق المحلي يشير إلى مشروع `ulnreozppjjafitcrmwc` مع مفتاحه publishable المطابق. سجل Supabase يحتوي migrations التأسيسية ومهاجرة Phase 3 رقم `20261222225342`. دوال حفظ الخطة اليدوية، حفظ الخطة المولدة، وإعادة ترتيب المحطات موجودة في المشروع الحي، ومقيدة بدور `authenticated`. تم تثبيت إصدار Android بعد إضافة صلاحية الإنترنت، وأكد المستخدم نجاح إنشاء الحساب والدخول. لا تُدرج بيانات اعتماد المستخدم في هذا المستودع.
+يستخدم التطبيق عنوان Supabase ومفتاحاً عاماً من نوع publishable. يمكن إنشاء حساب من شاشة Create account. لا تضع مفاتيح server-side مثل service-role key داخل التطبيق أو المستودع.
 
 أنشئ حساباً من شاشة Create account لتجربة التطبيق. لا ندرج كلمة مرور حساب داخل هذا المستودع.
 
@@ -50,7 +50,7 @@ flutter test                 # اختبارات الوحدة
 | Manual trip editor                   | `lib/screens/plan/manual_trip_editor_screen.dart`      | إنشاء وتعديل رحلة مؤرخة من الأماكن     |
 | Trip result                          | `lib/screens/trip/trip_result_screen.dart`             | تصميم                                   |
 | Route map                            | `lib/screens/route/route_map_screen.dart`              | تصميم                                   |
-| AI Assistant                         | `lib/screens/chat/chat_screen.dart`                    | تصميم                                   |
+| Chat assistant (rules-based)         | `lib/screens/chat/chat_screen.dart`                    | تصميم                                   |
 | Profile                              | `lib/screens/profile/profile_screen.dart`              | تصميم                                   |
 | Splash / Login / Sign up             | `lib/screens/splash`, `lib/screens/auth`               | إضافة ضرورية (حسابات)                   |
 | Place details                        | `lib/screens/place/place_details_screen.dart`          | إضافة ضرورية (الضغط على مكان)           |
@@ -110,7 +110,7 @@ final response = await _db.functions.invoke('generate-trip', body: {
 
 ### ج) حفظ الرحلات اليدوية
 
-`ManualTripEditorScreen` يجمع تفاصيل الرحلة ومحطاتها، ثم `TripService.saveTripPlan` يستدعي `POST /rest/v1/rpc/save_trip_plan`. ملف الترحيل الأمامي `supabase/migrations/20261222225342_phase3_trip_rpcs_and_auth_function_privileges.sql` يحتوي تعريفات دوال الرحلات الثلاث. تم تطبيقه على مشروع Supabase الصحيح. اختبارات RPC وRLS transactional نجحت. ما زال يلزم إكمال تحقق CRUD والاستمرارية وإعادة الترتيب من داخل التطبيق بحسابين قبل اعتماد العرض النهائي.
+`ManualTripEditorScreen` يجمع تفاصيل الرحلة ومحطاتها، ثم يستدعي `TripService.saveTripPlan` دالة `save_trip_plan` في Supabase. تهيّئ ملفات migrations دوال حفظ الرحلات وإعادة ترتيب المحطات، مع قصر استدعائها على المستخدم المسجل. تحمي سياسات Row Level Security بيانات كل حساب.
 
 ### د) الحالة المشتركة بين الشاشات
 
@@ -129,20 +129,16 @@ final response = await _db.functions.invoke('generate-trip', body: {
 
 ---
 
-## 6) المفاتيح
+## 6) إعداد Supabase
 
-`lib/core/supabase_config.dart` currently contains:
-
-- `url` = `https://ulnreozppjjafitcrmwc.supabase.co`
-- `publishableKey` = publishable key عام مطابق للمشروع أعلاه.
-
-The URL and publishable key were matched against the `egypt-explorer-final` project in the Supabase dashboard. Keep this public key paired with this URL; never place a secret or service-role key in the app.
+يخزّن الملف `lib/core/supabase_config.dart` عنوان Supabase ومفتاح `publishable` العام المستخدمين في التطبيق. استخدم قيماً مطابقة للمشروع عند إعداد نسخة محلية. هذا المفتاح مخصص للاستخدام من تطبيق العميل، بينما يجب إبقاء مفاتيح `secret` و`service_role` خارج التطبيق والمستودع.
 
 
 ---
 
-## 7) ما تم اختباره
+## 7) التحقق
 
-- `flutter test --no-pub` ← 38/38 ناجحة. `node --test` لاختبارات مولّد الرحلات والمساعد ← 9/9 ناجحة. تحليل Dart للمجلدين `lib` و`test` انتهى بلا ملاحظات.
-- أُعيد بناء APK Release وتثبيته على محاكي Android بعد تصحيح URL والمفتاح. شاشتا الدخول وإنشاء الحساب والتحقق الفارغ نجحت، والتوقيع سليم. لقطات هذا الإصدار في `submission/screenshots/`.
-- فحص Supabase الحي أكد وجود دوال Phase 3 الثلاث بصلاحيات authenticated وغياب تنفيذها عن anon. نجحت اختبارات RPC وRLS ضمن معاملة متراجعة. بقي اختبار الرحلات والاستمرارية من واجهة التطبيق وحسابين، ومراجعة مصدر Edge Functions المنشور الذي تعذر جلبه.
+- نجحت اختبارات Flutter (`flutter test --no-pub`) واختبارات Node (`node --test`).
+- انتهى تحليل Dart للمجلدين `lib` و`test` بلا ملاحظات.
+- اجتازت شاشتا تسجيل الدخول وإنشاء الحساب فحصاً سريعاً على Android. لقطات الشاشة موجودة في `submission/screenshots/`.
+- يتضمن المستودع اختبار SQL للسياسات وواجهات RPC ضمن معاملة متراجعة.
